@@ -1,0 +1,64 @@
+TECNOLOGÍAS WEB I  |  DOCUMENTACIÓN DE ARQUITECTURA Y DESARROLLO
+MANUAL TÉCNICO
+Burger Week 2026 — Catálogo Oficial de Hamburguesas (La Paz, Bolivia)
+
+1. Arquitectura y Stack Tecnológico
+La aplicación está construida bajo una arquitectura Single Page Application (SPA) modular, separando la capa de presentación (componentes visuales) de la capa de acceso a datos (servicios HTTP). El stack tecnológico empleado incluye:
+•	Framework Frontend: React (componentes funcionales y JSX) para la construcción reactiva de la interfaz.
+•	Empaquetador y Servidor de Desarrollo: Vite (v8.3.8) para compilación rápida y recarga de módulos en caliente (HMR).
+•	Entorno de Ejecución: Node.js (v18 o superior) y gestor de paquetes npm.
+•	Estilos y Maquetación: CSS3 puro modularizado en hojas de estilo por componente y globales (index.css, App.css), sin dependencias de frameworks externos.
+•	Comunicación HTTP: API nativa fetch de JavaScript mediante funciones asíncronas (async/await).
+2. Instalación y Despliegue Local
+Para instalar, ejecutar y compilar el proyecto en un entorno de desarrollo local, sigue los pasos detallados a continuación:
+1. Requisitos previos: Contar con Node.js (v18+) y npm instalados en el sistema operativo.
+2. Instalación de dependencias: Abrir una terminal dentro del directorio raíz del proyecto (proyecto-hamburguesas/) y ejecutar:
+npm install
+
+3. Configuración de variables de entorno y URL base: La ruta de conexión hacia el servicio externo se centraliza en la constante API_URL dentro del archivo src/services/api.js. Para entornos de producción o despliegue seguro, se recomienda externalizarla en un archivo .env en la raíz del proyecto sin exponer credenciales sensibles en el repositorio:
+# Archivo .env (ejemplo de configuración)
+VITE_API_URL=https://6b1717c2130972d84bdb9b9a.mockapi.io/burgers
+
+4. Comandos de ejecución y compilación: Utiliza los siguientes scripts configurados en package.json:
+# Iniciar servidor de desarrollo local (http://localhost:5173/)
+npm run dev
+
+# Generar compilación optimizada para producción (carpeta dist/)
+npm run build
+
+3. Estructura de Carpetas
+El código fuente se encuentra organizado siguiendo una estructura modular que facilita su escalabilidad y mantenimiento:
+proyecto-hamburguesas/
+├── public/                 # Archivos estáticos públicos (favicon, recursos raíz)
+├── src/
+│   ├── assets/             # Recursos gráficos e íconos de la aplicación
+│   ├── components/         # Componentes reutilizables de la interfaz
+│   │   ├── BurgerCard.jsx  # Tarjeta individual con resumen de cada hamburguesa
+│   │   ├── BurgerForm.jsx  # Formulario controlado para registrar nuevos platos
+│   │   ├── BurgerModal.jsx # Ventana modal con vista detallada e ingredientes
+│   │   └── Header.jsx      # Encabezado principal del catálogo
+│   ├── services/
+│   │   └── api.js          # Capa de servicios y peticiones HTTP hacia MockAPI
+│   ├── styles/             # Hojas de estilo auxiliares
+│   ├── App.jsx             # Componente raíz, estado global y lógica de filtrado
+│   ├── App.css             # Estilos principales de layout y media queries
+│   ├── index.css           # Reglas CSS globales y tipografía
+│   └── main.jsx            # Punto de entrada y montaje de React en el DOM
+├── eslint.config.js        # Configuración de reglas de análisis estático (ESLint)
+├── index.html              # Plantilla HTML principal
+├── package.json            # Metadatos del proyecto, dependencias y scripts
+└── vite.config.js          # Configuración del empaquetador Vite
+
+4. Integración con la API
+•	Servicio consumido: MockAPI — Plataforma RESTful para prototipado y persistencia de datos JSON.
+•	Documentación oficial: https://mockapi.io/docs
+•	Endpoint base configurado: https://6b1717c2130972d84bdb9b9a.mockapi.io/burgers
+4.1. Tabla de Endpoints Utilizados
+Método	Ruta	Parámetros / Cuerpo (Body)	Respuesta JSON esperada
+GET	/burgers	Ninguno (petición sin parámetros de consulta).	200 OK: Arreglo JSON de objetos [{ id, name, restaurant, zone, price, description, image }].
+POST	/burgers	Header Content-Type: application/json. Body JSON con: name (string), restaurant (string), zone (string), price (number), description (string), image (string).	201 Created: Objeto JSON recién almacenado con su identificador único (id) asignado por el servidor.
+4.2. Manejo de Asincronía y Control de Errores HTTP
+En el módulo src/services/api.js, las funciones getBurgers() y createBurger() emplean la sintaxis async/await sobre la API nativa fetch para gestionar operaciones de red de forma no bloqueante. Después de cada petición se evalúa la propiedad booleana response.ok; si el servidor responde con un código de estado fuera del rango 200-299 (como 400 Bad Request por esquema inválido, 404 Not Found por ruta inexistente, 429 Too Many Requests o 500 Internal Server Error), se lanza una excepción controlada (throw new Error(...)) que es capturada en los bloques try/catch de App.jsx para notificar al usuario sin detener la ejecución de la aplicación.
+5. Decisiones de Diseño
+•	Gestión de Estado con React Hooks: Se optó por manejar el estado exclusivamente mediante Hooks nativos de React (useState y useEffect) en App.jsx y BurgerForm.jsx. useState controla el catálogo obtenido, los criterios de búsqueda por texto, el filtro por zona, la selección del modal activo y los campos controlados del formulario; mientras que useEffect dispara la carga inicial desde MockAPI al montar el componente raíz. Esta decisión evita la sobrecarga de librerías externas (como Redux) dado el tamaño y alcance de la aplicación.
+•	Diseño Responsivo (Responsive Web Design): La interfaz implementa contenedores flexibles, cuadrículas adaptables (CSS Flexbox y Grid) y reglas Media Queries en App.css, asegurando que los controles de búsqueda, el formulario y las tarjetas de hamburguesas se reorganicen proporcionalmente desde pantallas móviles (ancho menor a 480px) hasta monitores de escritorio sin desbordamientos horizontales.
